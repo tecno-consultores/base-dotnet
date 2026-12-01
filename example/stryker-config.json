@@ -1,0 +1,15 @@
+{
+  "stryker-config": {
+    "solution": "QaSmoke.sln",
+    "reporters": [
+      "progress",
+      "cleartext"
+    ],
+    "thresholds": {
+      "high": 90,
+      "low": 80,
+      "break": 80
+    },
+    "concurrency": 1
+  }
+}

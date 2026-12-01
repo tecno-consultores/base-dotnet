@@ -1,0 +1,8 @@
+example/**/bin/
+example/**/obj/
+example/StrykerOutput/
+example/bom.json
+graphify-out/
+.DS_Store
+*.sbom.json
+/tmp/

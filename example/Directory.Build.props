@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <QaTargetFramework Condition="'$(QaTargetFramework)' == ''">net10.0</QaTargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+</Project>

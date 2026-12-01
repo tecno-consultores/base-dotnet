@@ -2,7 +2,7 @@
 
 **Non-Root Ephemeral C# & ASP.NET Core QA / DevSecOps Docker Image for [`QA-11X`](https://github.com/tecno-consultores/qa-11x) (`Rule Zero` Compliant).**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: GPL v2](https://img.shields.io/badge/License-GPL--2.0--only-blue.svg)](LICENSE)
 [![Docker Pulls](https://img.shields.io/docker/pulls/sinfallas/base-dotnet)](https://hub.docker.com/r/sinfallas/base-dotnet)
 [![Rule Zero: Ephemeral Docker](https://img.shields.io/badge/Rule%20Zero-Non--Root%20%7C%20Offline--Ready-0db7ed)](https://github.com/tecno-consultores/qa-11x)
 [![Multi-Arch](https://img.shields.io/badge/Arch-linux%2Famd64%20%7C%20linux%2Farm64-informational)](#supported-tags--architectures)
@@ -16,7 +16,7 @@
 
 | Layer (QA-11X Pyramid) | Tool / Component | Purpose in `FULL_11X` / `standard` |
 | :--- | :--- | :--- |
-| **SDK & Compiler** | `.NET SDK` (`8`, `9`, `10`), `dotnet format` | Strict compilation (`<Nullable>enable</Nullable>`, `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`) and `--no-restore` offline runs |
+| **SDK & Compiler** | `.NET SDK` (`10`, `11`), `dotnet format` | Strict compilation (`<Nullable>enable</Nullable>`, `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`) and `--no-restore` offline runs |
 | **L1–L2: SAST & Complexity** | `Roslyn Security Analyzers` | Enforces OWASP/STIG rules (`BinaryFormatter`, `FromSqlRaw`, CSRF/XSS sinks) and cognitive/cyclomatic complexity gates via `Directory.Build.props` |
 | **L3: Coverage (`>= 95%`)** | `xUnit` + `Coverlet` (`coverlet.collector`) | Emits native `coverage.cobertura.xml` directly compatible with QA-11X differential gates (`>= 95%`) |
 | **L4: DB Parity (Optional)** | `dotnet-ef` (EF Core CLI) | Offline model parity (`HasPendingModelChanges`) & PostgreSQL 17 RLS migration verification |
@@ -27,11 +27,10 @@
 
 ## 🏷️ Supported Tags & Architectures
 
-Built for **`linux/amd64`** and **`linux/arm64`** with continuous vulnerability gating (`Trivy HIGH/CRITICAL = 0`):
+Built for **`linux/amd64`** and **`linux/arm64`** with continuous vulnerability gating (`Trivy HIGH/CRITICAL = 0`) using explicit Dockerfiles per live .NET release:
 
-* `sinfallas/base-dotnet:10` / `sinfallas/base-dotnet:latest` — .NET 10 LTS SDK + global QA-11X CLI tools.
-* `sinfallas/base-dotnet:9` — .NET 9 STS SDK + global QA-11X CLI tools.
-* `sinfallas/base-dotnet:8` — .NET 8 LTS SDK + global QA-11X CLI tools.
+* `sinfallas/base-dotnet:11` / `sinfallas/base-dotnet:latest` (`Dockerfile-11`) — .NET 11 STS SDK (`mcr.microsoft.com/dotnet/sdk:11.0`) + global QA-11X CLI tools.
+* `sinfallas/base-dotnet:10` (`Dockerfile-10`) — .NET 10 LTS SDK (`mcr.microsoft.com/dotnet/sdk:10.0-noble`) + global QA-11X CLI tools.
 
 ---
 
@@ -53,14 +52,15 @@ docker run --rm --restart=no \
   -v "$(pwd):/workspace" \
   -v "${HOME}/.cache/qa-11x-nuget:/nuget/packages" \
   -w /workspace \
-  sinfallas/base-dotnet:10 \
+  sinfallas/base-dotnet:latest \
   dotnet restore --locked-mode
 ```
 
 ### 2. Air-Gapped Format, Strict Build & Roslyn SAST (`--network none`)
 
 ```bash
-docker run --rm --restart=no --network none \
+docker run --rm --restart=no --network none --read-only \
+  --tmpfs /tmp:rw,exec,nosuid,nodev \
   -u "$(id -u):$(id -g)" \
   -e HOME=/tmp \
   -e DOTNET_CLI_HOME=/tmp \
@@ -69,14 +69,15 @@ docker run --rm --restart=no --network none \
   -v "$(pwd):/workspace" \
   -v "${HOME}/.cache/qa-11x-nuget:/nuget/packages:ro" \
   -w /workspace \
-  sinfallas/base-dotnet:10 \
+  sinfallas/base-dotnet:latest \
   sh -c "dotnet format --verify-no-changes --no-restore && dotnet build --no-restore -warnaserror -p:Nullable=enable"
 ```
 
 ### 3. Unit Tests & Cobertura XML Coverage (`>= 95%` Gate)
 
 ```bash
-docker run --rm --restart=no --network none \
+docker run --rm --restart=no --network none --read-only \
+  --tmpfs /tmp:rw,exec,nosuid,nodev \
   -u "$(id -u):$(id -g)" \
   -e HOME=/tmp \
   -e DOTNET_CLI_HOME=/tmp \
@@ -85,7 +86,7 @@ docker run --rm --restart=no --network none \
   -v "$(pwd):/workspace" \
   -v "${HOME}/.cache/qa-11x-nuget:/nuget/packages:ro" \
   -w /workspace \
-  sinfallas/base-dotnet:10 \
+  sinfallas/base-dotnet:latest \
   dotnet test --no-restore \
     --collect:"XPlat Code Coverage" \
     --results-directory /tmp/testresults \
@@ -97,7 +98,8 @@ docker run --rm --restart=no --network none \
 Enforce `MSI >= 80%` across modified C# files without mutating untouched assemblies:
 
 ```bash
-docker run --rm --restart=no --network none \
+docker run --rm --restart=no --network none --read-only \
+  --tmpfs /tmp:rw,exec,nosuid,nodev \
   -u "$(id -u):$(id -g)" \
   -e HOME=/tmp \
   -e DOTNET_CLI_HOME=/tmp \
@@ -106,14 +108,15 @@ docker run --rm --restart=no --network none \
   -v "$(pwd):/workspace" \
   -v "${HOME}/.cache/qa-11x-nuget:/nuget/packages:ro" \
   -w /workspace \
-  sinfallas/base-dotnet:10 \
+  sinfallas/base-dotnet:latest \
   dotnet stryker --since:origin/main --break-at 80
 ```
 
 ### 5. Supply-Chain Audit & CycloneDX SBOM
 
 ```bash
-docker run --rm --restart=no --network none \
+docker run --rm --restart=no --network none --read-only \
+  --tmpfs /tmp:rw,exec,nosuid,nodev \
   -u "$(id -u):$(id -g)" \
   -e HOME=/tmp \
   -e DOTNET_CLI_HOME=/tmp \
@@ -122,21 +125,22 @@ docker run --rm --restart=no --network none \
   -v "$(pwd):/workspace" \
   -v "${HOME}/.cache/qa-11x-nuget:/nuget/packages:ro" \
   -w /workspace \
-  sinfallas/base-dotnet:10 \
-  dotnet CycloneDX *.sln -j -o . -fn bom.json --disable-package-restore
+  sinfallas/base-dotnet:latest \
+  dotnet CycloneDX *.sln -F Json -u /nuget/packages -o . -fn bom.json --disable-package-restore
 ```
 
 ---
 
 ## 🔧 Critical Environment Variables for Offline & Non-Root Mode
 
-To guarantee smooth execution under `-u "$(id -u):$(id -g)"` with `--network none` and workstation anti-freeze constraints (`QA_MAX_CONCURRENT_CONTAINERS=1`), the image pre-sets or supports the following variables:
+To guarantee smooth execution under `-u "$(id -u):$(id -g)"` with `--network none --read-only` and workstation anti-freeze constraints (`QA_MAX_CONCURRENT_CONTAINERS=1`), the image pre-sets:
 
 | Variable | Recommended Value | Rationale |
 | :--- | :--- | :--- |
 | `HOME` / `DOTNET_CLI_HOME` | `/tmp` | Prevents first-run certificate/workload metadata crashes when running under arbitrary unprivileged host UIDs. |
 | `NUGET_PACKAGES` | `/nuget/packages` | Decouples global NuGet cache from `$HOME` so pre-restored packages mount cleanly as `:ro` with `--no-restore`. |
-| `DOTNET_CLI_TELEMETRY_OPTOUT` | `1` | Disables background telemetry sockets inside `--network none` hermetic containers. |
+| `NUGET_SCRATCH` / `NUGET_HTTP_CACHE_PATH` / `NUGET_PLUGINS_CACHE_PATH` | `/tmp/nuget-*` | Routes all ephemeral NuGet temp files into writable `/tmp`. |
+| `DOTNET_CLI_TELEMETRY_OPTOUT` / `DOTNET_EnableDiagnostics` | `1` / `0` | Disables background telemetry sockets and diagnostic pipes inside `--network none --read-only` containers. |
 | `DOTNET_NOLOGO` / `MSBUILDDISABLENODEREUSE` | `1` | Keeps CLI output deterministic for MCP parsers and prevents lingering MSBuild worker processes. |
 
 ---
@@ -144,23 +148,29 @@ To guarantee smooth execution under `-u "$(id -u):$(id -g)"` with `--network non
 ## 🛡️ Security & Rule Zero Guarantees
 
 * **Zero Host Pollution:** No local `.NET SDK`, workloads, lingering MSBuild build-servers, or global `~/.dotnet/tools` installed on developer workstations.
-* **Non-Root by Design:** Global tools (`dotnet-stryker`, `dotnet-ef`, `dotnet-CycloneDX`) are installed into a world-executable `/opt/dotnet-tools` `PATH` accessible by any UID/GID.
+* **Non-Root by Design:** Default `UID 10001:10001` (`appuser`) and world-executable `/opt/dotnet-tools` (`dotnet-stryker`, `dotnet-ef`, `dotnet-CycloneDX`) run cleanly under any UID/GID.
 * **Anti-Evasion & STIG Ready:** Built to complement QA-11X gates blocking `[ExcludeFromCodeCoverage]` evasion, `BinaryFormatter` deserialization, and raw SQL interpolation (`FromSqlRaw`).
-* **Zero High/Critical CVEs:** Continuously scanned with Aqua Trivy (`HIGH,CRITICAL = 0` blocking gate before image publication).
+* **Zero High/Critical CVEs:** Continuously scanned with Aqua Trivy (`0.76.2`, `HIGH,CRITICAL = 0` blocking gate before image publication).
 
 ---
 
 ## 🛠️ Local Build & Trivy Certification
 
 ```bash
-# Build local target (e.g., .NET 10 LTS)
-docker build --build-arg DOTNET_VERSION=10.0 -t sinfallas/base-dotnet:10 -t sinfallas/base-dotnet:latest .
+# Build, run offline/read-only smoke validation and Trivy gate locally without pushing
+./build.sh --local
+
+# Or build a single explicit Dockerfile manually
+docker build -f Dockerfile-10 -t sinfallas/base-dotnet:10 .
+docker build -f Dockerfile-11 -t sinfallas/base-dotnet:11 -t sinfallas/base-dotnet:latest .
 
 # Certify zero HIGH/CRITICAL vulnerabilities (Rule Zero gate)
 docker run --rm \
-  -v /var/run/docker.sock:/var/run/docker.sock \
-  aquasec/trivy:0.76.2 image \
+  -v /var/run/docker.sock:/var/run/docker.sock:ro \
+  -v qa11x_trivy_cache:/root/.cache/trivy \
+  aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb image \
   --severity HIGH,CRITICAL \
+  --ignore-unfixed \
   --exit-code 1 \
   sinfallas/base-dotnet:latest
 ```
@@ -171,4 +181,4 @@ docker run --rm \
 
 * **Author:** Jesus Palencia (`<sinfallas@gmail.com>`)
 * **Copyright:** `Copyright (C) 2026 Jesus Palencia <sinfallas@gmail.com> (Creado en Tecno Consultores)`
-* **License:** Distributed under the [MIT License](LICENSE).
+* **License:** Distributed under the [GNU General Public License v2.0 only (`GPL-2.0-only`)](LICENSE).
