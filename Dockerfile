@@ -36,10 +36,12 @@ RUN DEBIAN_FRONTEND=noninteractive apt-get update -qq \
     && DEBIAN_FRONTEND=noninteractive apt-get -y autoremove --purge \
     && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /root/.cache /tmp/*
 
+# Prune unused local-dev dotnet-user-jwts SDK tool (.NET 10.0.405 bundles vulnerable Microsoft.Bcl.Cryptography 10.0.2 / CVE-2026-128145)
 RUN mkdir -p /opt/dotnet-tools /nuget/packages /workspace \
     && HOME=/root DOTNET_CLI_HOME=/root dotnet tool install --tool-path /opt/dotnet-tools dotnet-ef --version "${DOTNET_EF_VERSION}" \
     && HOME=/root DOTNET_CLI_HOME=/root dotnet tool install --tool-path /opt/dotnet-tools dotnet-stryker --version "${DOTNET_STRYKER_VERSION}" \
     && HOME=/root DOTNET_CLI_HOME=/root dotnet tool install --tool-path /opt/dotnet-tools CycloneDX --version "${DOTNET_CYCLONEDX_VERSION}" \
+    && rm -rf /usr/share/dotnet/sdk/*/DotnetTools/dotnet-user-jwts \
     && groupadd -g 10001 appgroup \
     && useradd -u 10001 -g appgroup -m -d /home/appuser -s /usr/sbin/nologin appuser \
     && chmod -R a+rX /opt/dotnet-tools /usr/share/dotnet /nuget \
