@@ -45,7 +45,7 @@ target "validate" {
     DOTNET_VERSION    = ver
     DOTNET_BASE_TAG   = ver == "10" ? "10.0-noble" : "11.0"
     DOTNET_CHANNEL    = ver == "10" ? "LTS" : "STS"
-    DOTNET_EF_VERSION = ver == "10" ? "10.0.15" : "11.0.0"
+    DOTNET_EF_VERSION = ver == "10" ? "10.0.16" : "11.0.1"
   }
   platforms = [HOST_PLATFORM]
   tags      = ["${IMAGE_NAME}:validate-${ver}"]
@@ -59,7 +59,7 @@ target "validate-arm64" {
     DOTNET_VERSION    = LATEST_VERSION
     DOTNET_BASE_TAG   = LATEST_VERSION == "10" ? "10.0-noble" : "11.0"
     DOTNET_CHANNEL    = LATEST_VERSION == "10" ? "LTS" : "STS"
-    DOTNET_EF_VERSION = LATEST_VERSION == "10" ? "10.0.15" : "11.0.0"
+    DOTNET_EF_VERSION = LATEST_VERSION == "10" ? "10.0.16" : "11.0.1"
   }
   tags   = ["${IMAGE_NAME}:validate-arm64-${LATEST_VERSION}"]
   output = ["type=docker,compression=uncompressed"]
@@ -75,7 +75,7 @@ target "release" {
     DOTNET_VERSION    = ver
     DOTNET_BASE_TAG   = ver == "10" ? "10.0-noble" : "11.0"
     DOTNET_CHANNEL    = ver == "10" ? "LTS" : "STS"
-    DOTNET_EF_VERSION = ver == "10" ? "10.0.15" : "11.0.0"
+    DOTNET_EF_VERSION = ver == "10" ? "10.0.16" : "11.0.1"
   }
   platforms = split(",", PLATFORMS)
   tags = ver == LATEST_VERSION ? [
