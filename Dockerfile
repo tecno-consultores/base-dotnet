@@ -34,7 +34,7 @@ RUN DEBIAN_FRONTEND=noninteractive apt-get update -qq \
         ca-certificates tzdata curl git bash \
     && apt-get clean \
     && DEBIAN_FRONTEND=noninteractive apt-get -y autoremove --purge \
-    && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /root/.cache /tmp/*
+    && rm -rf /usr/bin/pebble /var/lib/pebble /var/lib/apt/lists/* /var/cache/apt/archives/* /root/.cache /tmp/*
 
 # Prune unused local-dev dotnet-user-jwts SDK tool (.NET 10.0.405 bundles vulnerable Microsoft.Bcl.Cryptography 10.0.2 / CVE-2026-128145)
 RUN mkdir -p /opt/dotnet-tools /nuget/packages /workspace \

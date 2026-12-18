@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased] - 2026-12-18
 
+### Security
+- Pruned unused Canonical `/usr/bin/pebble` binary embedded in the Ubuntu `26.04`-based `mcr.microsoft.com/dotnet/sdk:11.0` image to resolve 8 `HIGH` Go stdlib CVEs.
+
 ### Changed
 - Bumped `DOTNET_EF_VERSION` to `10.0.16` (.NET 10) and `11.0.1` (.NET 11) in `Dockerfile` and `docker-bake.hcl`.
 - Restored executable mode (`+x`) on `build.sh`.
