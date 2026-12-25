@@ -4,7 +4,12 @@ All notable changes to `sinfallas/base-dotnet` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] - 2026-12-18
+## [Unreleased] - 2026-12-25
+
+### Security
+- Built `dotnet-stryker` `5.2.0` from commit-pinned upstream source (`66294b6c`) with `YamlDotNet` upgraded from `18.1.0` to `18.1.2` in a `$BUILDPLATFORM` builder stage to resolve `CVE-2026-142212` (`HIGH`).
+
+## [2026-12-18]
 
 ### Security
 - Pruned unused Canonical `/usr/bin/pebble` binary embedded in the Ubuntu `26.04`-based `mcr.microsoft.com/dotnet/sdk:11.0` image to resolve 8 `HIGH` Go stdlib CVEs.
