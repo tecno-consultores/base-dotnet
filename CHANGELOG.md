@@ -4,7 +4,10 @@ All notable changes to `sinfallas/base-dotnet` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] - 2026-12-25
+## [1.1.0] - 2026-12-31
+
+### Added
+- Added standalone Docker Hub overview (`DOCKERHUB.md`).
 
 ### Security
 - Built `dotnet-stryker` `5.2.0` from commit-pinned upstream source (`66294b6c`) with `YamlDotNet` upgraded from `18.1.0` to `18.1.2` in a `$BUILDPLATFORM` builder stage to resolve `CVE-2026-142212` (`HIGH`).
